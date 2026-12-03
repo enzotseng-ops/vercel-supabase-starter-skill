@@ -134,6 +134,14 @@ gh repo create <name> --private --source=. --remote=origin --push
 ### 8. 正式站驗收
 在正式網址重跑第 4 步的 javascript_tool 測試（送出後輪詢列表，冷啟動可能要幾秒），再 `curl -w "%{time_total}"` 量 3–5 次。截圖給使用者。
 
+### 9.（選用）用自己的子網域
+使用者已有網域時才做；**改 DNS 前先問使用者同意，並確認子網域名稱**（先 `dig +short <名稱>.<網域>` 確認沒被用掉）。Hobby 就能用。
+1. Vercel 專案 → Settings → Domains → Add Existing → 輸入子網域 → Connect to Production → Add Domain。會先顯示 Invalid Configuration。
+2. 點那個狀態看 Vercel 要的紀錄：通常是 `CNAME <子網域> → <一串>.vercel-dns-0xx.com`（**每個專案不同，不是固定的 cname.vercel-dns.com**），Proxy Disabled。
+3. 到 DNS 商新增這筆 CNAME。Cloudflare 一定要關 Proxy（灰雲「僅 DNS」），橙雲會讓 Vercel 發不出憑證。
+   - **坑**：Cloudflare 新增紀錄的「儲存」第一次點常沒反應；用 `dig +short CNAME <子網域> @<Cloudflare NS>` 確認沒建成再點一次，避免重複。
+4. 等 30 秒到幾分鐘，`curl -I https://<子網域>` 回 200、`openssl s_client` 看到 Let's Encrypt 憑證就完成。之後 README、文件裡的連結改用新網址。
+
 ## 費用提醒（要告訴使用者）
 - Vercel Hobby：免費、**不能商業用途**、只能 1 人，用量到上限就停、不會收費。要賺錢再升 Pro（$20／人／月），升級時在 Spend Management 設預算上限＋自動暫停。
 - Supabase Free：2 個專案、500 MB；**一週沒人用會暫停**、**沒有備份**。正式上線改 Pro（$25／月起，預設有 spend cap）。

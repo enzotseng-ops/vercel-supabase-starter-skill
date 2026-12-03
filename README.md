@@ -7,7 +7,7 @@
 - 預設做一個留言板，也可以換成待辦清單、短網址這類小服務
 - 從安裝 Node.js、Git、註冊 GitHub 開始，一步一步帶，每一步標清楚「你做」或「Claude 做」
 
-想先了解整個過程長什麼樣子？看這份白話操作指南：**[從零開始，把你的第一個網站放上網路](https://guestbook-five-nu.vercel.app/guide)**
+想先了解整個過程長什麼樣子？看這份白話操作指南：**[從零開始，把你的第一個網站放上網路](https://vercel.enzotseng.com/guide)**
 
 ## 需要什麼
 
