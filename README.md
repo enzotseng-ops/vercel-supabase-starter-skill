@@ -7,6 +7,8 @@
 - 預設做一個留言板，也可以換成待辦清單、短網址這類小服務
 - 從安裝 Node.js、Git、註冊 GitHub 開始，一步一步帶，每一步標清楚「你做」或「Claude 做」
 
+想先了解整個過程長什麼樣子？看這份白話操作指南：**[從零開始，把你的第一個網站放上網路](https://claude.ai/artifact/LhfFLg7HKf5k4ErnaeqZgH)**
+
 ## 需要什麼
 
 - [Claude Code](https://claude.com/claude-code)，建議用桌面版，並連上 Claude in Chrome。Claude 要幫你在瀏覽器上點 Supabase、Vercel 的設定
