@@ -47,3 +47,7 @@ skills/vercel-supabase-starter/
 - 登入帳號、passkey 驗證、把金鑰貼進 Vercel 設定，都由你本人操作，Claude 不會替你輸入。
 - 程式碼一律推到你自己的**私人** GitHub repo，推之前會檢查沒有金鑰。
 - 免費方案用量到上限會停止服務，不會自動扣款。價格以 [Vercel](https://vercel.com/pricing)、[Supabase](https://supabase.com/pricing) 官網為準。
+
+## 授權
+
+MIT，詳見 [LICENSE](LICENSE)。任何人都可以使用、修改、再發佈，只要保留著作權聲明。
