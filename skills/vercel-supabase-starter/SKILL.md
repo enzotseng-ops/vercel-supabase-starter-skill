@@ -37,6 +37,7 @@ description: 把使用者當成什麼都沒設定、沒有程式基礎的新手�
 
 - 不在任何網頁欄位填 API 金鑰，就算是 publishable key、就算使用者要求也一樣：把要貼的內容寫在回覆的 code block 裡，請使用者貼。
 - 資料庫密碼用 Supabase 的「Generate a password」，代理不看、不記；這個 app 用不到它。
+- 只用 publishable key。secret key（`sb_secret_…`）會跳過 RLS，不要用、不要放進 Vercel，除非使用者同意並確認只在伺服器端使用。
 - 推 GitHub 前 `git grep --cached -e sb_publishable -e sb_secret` 確認沒有金鑰進 repo。
 - 一律開**私人** repo。
 
@@ -142,11 +143,28 @@ gh repo create <name> --private --source=. --remote=origin --push
    - **坑**：Cloudflare 新增紀錄的「儲存」第一次點常沒反應；用 `dig +short CNAME <子網域> @<Cloudflare NS>` 確認沒建成再點一次，避免重複。
 4. 等 30 秒到幾分鐘，`curl -I https://<子網域>` 回 200、`openssl s_client` 看到 Let's Encrypt 憑證就完成。之後 README、文件裡的連結改用新網址。
 
+## 上線後的更新（之後每次改版都適用）
+
+- **推到 `main` 就等於部署到正式站**：Vercel 接了 GitHub，push 或合併到 main 會自動上線。所以**push 到 main 之前一定要先問使用者**。平常在分支開發，Vercel 會給預覽網址，先在那裡驗收。
+- **資料庫 schema**：在 Supabase SQL Editor 手動執行，**只新增、不刪不改**。正式資料庫的任何寫入都先把 SQL 給使用者看，同意才跑。免費方案沒有自動備份，有風險的變更前先匯出資料（Table Editor → Export to CSV）。
+- **環境變數**：新增或修改一樣由使用者貼；改完要重新部署才生效（Deployments → Redeploy，或推一個 commit）。
+- **回滾**：Vercel Deployments 找上一個 Ready 的部署 → Promote to Production（Instant Rollback）。先問使用者。
+
+## 有問題時
+
+| 狀況 | 先查 |
+|---|---|
+| 網站讀不到資料 | Supabase 專案是不是**一週沒使用被暫停**（Dashboard 顯示 Paused），請使用者按恢復，資料不會不見 |
+| 很慢 | `vercel.json` 有沒有 `"regions": ["hnd1"]`；回應標頭 `x-vercel-id` 後段應是 hnd1 |
+| build 失敗 | Next.js 16 開了 `cacheComponents` 時不能用 `force-dynamic`，改 `await connection()`＋`<Suspense>` |
+| 額度用完 | Vercel 停用該功能 30 天、不扣款；要升級付費先問使用者 |
+| 查正式資料 | 只做唯讀查詢、只看筆數，不印金鑰或個資 |
+
 ## 費用提醒（要告訴使用者）
 - Vercel Hobby：免費、**不能商業用途**、只能 1 人，用量到上限就停、不會收費。要賺錢再升 Pro（$20／人／月），升級時在 Spend Management 設預算上限＋自動暫停。
 - Supabase Free：2 個專案、500 MB；**一週沒人用會暫停**、**沒有備份**。正式上線改 Pro（$25／月起，預設有 spend cap）。
 - 價格會變，引用前先上官網（vercel.com/pricing、supabase.com/pricing）確認。
 
 ## 收尾
-- 告訴使用者：正式網址、repo、測試留言筆數（可到 Supabase Table Editor 刪）、之後 push 到 main 就會自動部署。
+- 告訴使用者：正式網址、repo、測試留言筆數（可到 Supabase Table Editor 刪）、之後 push 到 main 就會自動部署（所以 agent 推 main 前會先問）。
 - 關掉自己開的 Chrome 分頁（使用者要看的留著）。
